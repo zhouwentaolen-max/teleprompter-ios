@@ -364,6 +364,10 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
 设置
 </button>
+<button class="tbtn" id="noticeBtn" type="button" aria-label="公告">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+公告
+</button>
 </div>
 
 <div class="stage-wrap" id="stageWrap">
@@ -541,7 +545,7 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 <button class="small-btn" id="sheetTopBtn" type="button">回到顶部</button>
 <button class="small-btn" id="sheetMirrorBtn" type="button">镜像翻转</button>
 </div>
-<div class="hint">两种用法：<b>自动滚动</b>点左侧黄色圆形播放键，稿子按设定速度往上走，点提词区任意位置就能暂停、再点恢复；随时能用手滑动调整，滑动时滚动不会停，松手立刻继续走；<b>语音跟读</b>点绿色按钮后对着手机念，念到哪儿高亮跟到哪儿、滚到哪儿。红色横线是眼睛看的位置，在设置里能调<b>红线位置</b>（共 10 档，数字越小越靠上、越大越靠下），语音跟读时正在念的那句会停在红线那里。点右上角<b>「全屏提词」</b>会铺满整个屏幕，手机横过来字更大，竖起来也能提词；提词时双击屏幕可以唤出或收起底部小控制条，小控制条上有设置、回到顶部、减速、播放/暂停、加速、语音跟读六个按钮，减速/加速每点一次调 0.1 档速度，长按任意一个按钮拖动就能在小条里调换位置，顺序会自动记住；退出提词的按钮在提词时屏幕左上角，是个＜形的小圆钮。右上角齿轮是<b>设置</b>：速度、字号、粗细、行间距、跳读行数、识别要求、红线位置都在里面改，还能切换识别换行、清理括号里的文字、一键回到顶部。跟读时跟不上就把<b>识别要求</b>调低；跟读乱往后跳，就把<b>跳读行数</b>调小、或把识别要求调高。横屏和竖屏的速度、字号是分开记的，切回来还是上次调好的。文案会自动保存，退出再进还是上次的稿子。</div>
+<div class="hint">两种用法：<b>自动滚动</b>点左侧黄色圆形播放键，稿子按设定速度往上走，点提词区任意位置就能暂停、再点恢复；随时能用手滑动调整，滑动时滚动不会停，松手立刻继续走；<b>语音跟读</b>点绿色按钮后对着手机念，念到哪儿高亮跟到哪儿、滚到哪儿。红色横线是眼睛看的位置，在设置里能调<b>红线位置</b>（共 10 档，数字越小越靠上、越大越靠下），语音跟读时正在念的那句会停在红线那里。点右上角<b>「全屏提词」</b>会铺满整个屏幕，手机横过来字更大，竖起来也能提词；提词时双击屏幕可以唤出或收起底部小控制条，小控制条上有设置、回到顶部、减速、播放/暂停、加速、语音跟读六个按钮，减速/加速每点一次调 0.1 档速度，长按任意一个按钮拖动就能在小条里调换位置，顺序会自动记住；退出提词的按钮在提词时屏幕左上角，是个＜形的小圆钮。右上角齿轮是<b>设置</b>：速度、字号、粗细、行间距、跳读行数、识别要求、红线位置都在里面改，还能切换识别换行、清理括号里的文字、一键回到顶部。跟读时跟不上就把<b>识别要求</b>调低；跟读乱往后跳，就把<b>跳读行数</b>调小、或把识别要求调高。横屏和竖屏的速度、字号是分开记的，切回来还是上次调好的。文案会自动保存，退出再进还是上次的稿子。顶部的<b>公告</b>按钮随时能看最新公告；有新公告时，第一次打开会自动弹一次，看过就不再弹。稿子快念完时，最后两行会停在屏幕顶部附近，眼睛不用再往下找。</div>
 </div>
 </div>
 
@@ -900,7 +904,23 @@ return segments.length - 1;
 
 /* ---------- 平滑滚动：transform 位移 + rAF，不用原生 scrollTop ---------- */
 var scrollAnim = null;
-function maxScroll(){ return Math.max(0, stageScroll.offsetHeight - stage.clientHeight); }
+var twoLinePx = 0;
+function measureTwoLines(){
+try{
+var cs = getComputedStyle(stageText);
+var fs = parseFloat(cs.fontSize) || 40;
+var raw = parseFloat(cs.lineHeight);
+var lh;
+if (!isFinite(raw)) lh = fs * 1.55;
+else if (raw < 10) lh = fs * raw;
+else lh = raw;
+twoLinePx = Math.round(lh * 2);
+}catch(e){}
+}
+function maxScroll(){
+var keep = twoLinePx > 0 ? twoLinePx : Math.round(stage.clientHeight * 0.2);
+return Math.max(0, stageScroll.offsetHeight - keep);
+}
 function applyScroll(){
 scrollY = Math.max(0, Math.min(maxScroll(), scrollY));
 stageScroll.style.transform = "translate3d(0," + (-scrollY) + "px,0)";
@@ -1139,6 +1159,7 @@ var f = parseFloat(fontRange.value);
 if (document.body.classList.contains("stage-mode") || document.body.classList.contains("is-fs")) f = Math.round(f * 1.9);
 stageText.style.fontSize = f + "px";
 stageText.style.fontWeight = Math.min(900, settings.weight * 100); // 粗细 1–10 对应字重 100–900
+measureTwoLines();
 applyScroll();
 }
 fontRange.addEventListener("input", function(){
@@ -1567,7 +1588,7 @@ if (e.code === "Space"){ e.preventDefault(); playing? stopAuto(): startAuto();}
 if (e.code === "ArrowDown"){ scrollY += 60; applyScroll();}
 if (e.code === "ArrowUp"){ scrollY -= 60; applyScroll();}
 });
-window.addEventListener("resize", function(){ applyScroll(); });
+window.addEventListener("resize", function(){ measureTwoLines(); applyScroll(); });
 
 /* ---------- Init ---------- */
 /* ---------- 原生 App 桥接（Android SpeechRecognizer + 返回键退出提词） ---------- */
@@ -1595,44 +1616,73 @@ if (stageMode || document.body.classList.contains("is-fs")) exitStageMode();
 };
 
 var UPDATE_JSON_URL = "https://raw.githubusercontent.com/zhouwentaolen-max/teleprompter-updates/main/version.json";
-var updApkUrl = "";
-var updCode = 0;
-function updDismissed(){ try { return parseInt(localStorage.getItem("tcq_update_dismissed") || "0", 10) || 0; } catch(e){ return 0; } }
-function checkUpdate(){
-if (!window.AndroidApp || !window.AndroidApp.getVersionCode) return;
-var mine = 0;
-try { mine = window.AndroidApp.getVersionCode() || 0; } catch(e){ return; }
-if (!mine) return;
+var annData = null;
+function ownVersion(){
+try { if (window.AndroidApp && window.AndroidApp.getVersionCode) return window.AndroidApp.getVersionCode() || 999999; } catch(e){}
+return 999999;
+}
+function annSeen(){
+var a = 0, b = 0;
+try { a = parseInt(localStorage.getItem("tcq_ann_seen") || "0", 10) || 0; b = parseInt(localStorage.getItem("tcq_update_dismissed") || "0", 10) || 0; } catch(e){}
+return Math.max(a, b);
+}
+function annMarkSeen(code){
+try { localStorage.setItem("tcq_ann_seen", String(code)); localStorage.setItem("tcq_update_dismissed", String(code)); } catch(e){}
+}
+function showAnn(d){
+annData = d;
+var isUpd = !!(d.versionCode && d.versionCode > ownVersion());
+var titleEl = document.querySelector("#updWrap .upd-title");
+if (titleEl) titleEl.textContent = isUpd ? "发现新版本" : "公告";
+$("updVer").textContent = isUpd ? ("v" + (d.versionName || d.versionCode) + " 已发布") : ("公告 · v" + (d.versionName || d.versionCode));
+$("updNotes").textContent = d.notes || "暂无公告内容。";
+$("updGo").style.display = isUpd ? "" : "none";
+$("updLater").textContent = isUpd ? "以后再说" : "知道了";
+$("updWrap").classList.add("open");
+}
+function hideAnn(){
+$("updWrap").classList.remove("open");
+if (annData && annData.versionCode) annMarkSeen(annData.versionCode);
+}
+function annFallback(){
+var c = null;
+try { var t = localStorage.getItem("tcq_ann_cache"); if (t) c = JSON.parse(t); } catch(e){}
+if (c && c.versionCode) showAnn(c);
+else showToast("暂时获取不到公告，请联网后再试");
+}
+function fetchAnn(auto){
 var ctl = ("AbortController" in window) ? new AbortController() : null;
 var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 6000) : null;
 fetch(UPDATE_JSON_URL + "?t=" + Date.now(), ctl ? {signal: ctl.signal, cache: "no-store"} : {cache: "no-store"})
 .then(function(r){ if (timer) clearTimeout(timer); if (!r.ok) throw new Error("http"); return r.json(); })
 .then(function(d){
-if (!d || !d.versionCode || d.versionCode <= mine) return;
-if (d.versionCode <= updDismissed()) return;
-updCode = d.versionCode;
-updApkUrl = d.apkUrl || "";
-$("updVer").textContent = "v" + (d.versionName || d.versionCode) + " 已发布";
-$("updNotes").textContent = d.notes || "有新版本可用，建议更新。";
-$("updWrap").classList.add("open");
+if (!d || !d.versionCode){ if (!auto) annFallback(); return; }
+try { localStorage.setItem("tcq_ann_cache", JSON.stringify(d)); } catch(e){}
+if (auto){ if (d.versionCode > annSeen()) showAnn(d); }
+else showAnn(d);
 })
-.catch(function(){ if (timer) clearTimeout(timer); });
+.catch(function(){ if (timer) clearTimeout(timer); if (!auto) annFallback(); });
 }
-$("updLater").addEventListener("click", function(){ try { localStorage.setItem("tcq_update_dismissed", String(updCode || 0)); } catch(e){} $("updWrap").classList.remove("open"); });
+$("updLater").addEventListener("click", hideAnn);
 $("updGo").addEventListener("click", function(){
-if (!updApkUrl) return;
-if (window.AndroidApp && window.AndroidApp.openExternal) window.AndroidApp.openExternal(updApkUrl);
-else window.open(updApkUrl, "_blank");
+var url = annData && annData.apkUrl;
+hideAnn();
+if (!url) return;
+if (window.AndroidApp && window.AndroidApp.openExternal) window.AndroidApp.openExternal(url);
+else window.open(url, "_blank");
 });
+$("noticeBtn").addEventListener("click", function(){ fetchAnn(false); });
 
 loadSettings();
 applyMiniOrder();
-setTimeout(checkUpdate, 800);
+setTimeout(function(){ fetchAnn(true); }, 800);
 var savedScript = lsGet(LS_CURRENT);
 input.value = (savedScript !== null && savedScript !== undefined) ? savedScript : "";
 applyOri();
 applyFont();
 render();
+measureTwoLines();
+applyScroll();
 renderLib();
 var breakToggle = $("breakToggle");
 if (breakToggle) breakToggle.addEventListener("click", function(){
