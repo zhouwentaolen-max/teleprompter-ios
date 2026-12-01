@@ -1719,7 +1719,7 @@ var UPDATE_JSON_URLS = [
 var APK_URL_PREFIX = "https://github.com/zhouwentaolen-max/teleprompter-updates/";
 var IS_ANDROID_APP = !!window.AndroidVoice && /Android/i.test(navigator.userAgent || "");
 /* 内置公告：这一版自带的更新说明。装好/更新后第一次打开就弹一次，完全不用联网；联网时以服务器上的公告为准 */
-var BAKED_ANN = { versionCode: 40, versionName: "1.0.39", notes: "本次更新：\n1. 优化稳定性和使用细节；\n2. 安卓、Windows、iOS 三个版本同步更新。" };
+var BAKED_ANN = { versionCode: 41, versionName: "1.0.40", notes: "本次更新：\n1. 优化稳定性和使用细节；\n2. 安卓、Windows、iOS 三个版本同步更新。" };
 var annData = null;
 function ownVersion(){ return BAKED_ANN.versionCode; }
 function annSeen(){
@@ -1782,12 +1782,15 @@ return fetch(url + "?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-st
 .then(function(d){ var s = sanitizeAnn(d); if (!s) throw new Error("bad"); return s; });
 }
 function fetchAnnData(cb){
-var i = 0;
-function next(){
-if (i >= UPDATE_JSON_URLS.length){ cb(null); return; }
-fetchOneAnn(UPDATE_JSON_URLS[i++]).then(function(d){ cb(d); }).catch(next);
-}
-next();
+var best = null, left = UPDATE_JSON_URLS.length, done = false;
+function finish(){ if (!done){ done = true; cb(best); } }
+UPDATE_JSON_URLS.forEach(function(u){
+fetchOneAnn(u).then(function(d){
+if (d && (!best || d.versionCode > best.versionCode)) best = d;
+if (--left === 0) finish();
+}).catch(function(){ if (--left === 0) finish(); });
+});
+setTimeout(finish, 9000);
 }
 function fetchAnn(auto){
 fetchAnnData(function(d){
@@ -2167,12 +2170,15 @@ return fetch(url + "?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-st
 .then(function(d){ if (!d || !Array.isArray(d.accounts)) throw new Error("bad"); return d; });
 }
 function fetchAccountsData(cb){
-var i = 0;
-function next(){
-if (i >= ACCOUNTS_URLS.length){ cb(null); return; }
-fetchOneAccounts(ACCOUNTS_URLS[i++]).then(function(d){ cb(d); }).catch(next);
-}
-next();
+var best = null, left = ACCOUNTS_URLS.length, done = false;
+function finish(){ if (!done){ done = true; cb(best); } }
+ACCOUNTS_URLS.forEach(function(u){
+fetchOneAccounts(u).then(function(d){
+if (d && (!best || String(d.updated || "") > String(best.updated || ""))) best = d;
+if (--left === 0) finish();
+}).catch(function(){ if (--left === 0) finish(); });
+});
+setTimeout(finish, 9000);
 }
 function loadIdentity(){
 try { var o = JSON.parse(lsGet("tcq_identity") || "null"); if (o && o.h && typeof o.c === "string" && typeof o.n === "string") return o; } catch(e){}
