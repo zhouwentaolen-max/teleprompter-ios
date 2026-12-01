@@ -1,0 +1,43 @@
+name: Build iOS (unsigned IPA)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project Teleprompter.xcodeproj -scheme Teleprompter \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Teleprompter.app Payload/
+          zip -qry Teleprompter-iOS.ipa Payload
+          ls -la Teleprompter-iOS.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Teleprompter-iOS-ipa
+          path: Teleprompter-iOS.ipa
+
+      - name: Publish IPA as release
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest Teleprompter-iOS.ipa \
+            --title "提词器 iOS 版（未签名 IPA）" \
+            --notes "未签名安装包：用 AltStore 签名后装到 iPhone 上。每次打包都会覆盖这个发布。"
+        env:
+          GH_TOKEN: ${{ github.token }}
