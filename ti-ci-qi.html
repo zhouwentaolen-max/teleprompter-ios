@@ -141,6 +141,19 @@ border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36p
 
 /* ---------- 脚本库 & 轻提示 ---------- */
 .lib{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.dev-panel{display:flex;flex-direction:column;gap:8px}
+.dev-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:130;display:none}
+.dev-overlay.open{display:block}
+.dev-sheet{background:var(--panel);width:min(560px,94vw);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:16px;padding:14px;margin:5vh auto 0;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.dev-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dev-note{font-size:12px;color:var(--muted);line-height:1.6}
+.dev-list{display:flex;flex-direction:column;gap:6px}
+.dev-item{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
+.dev-devices{flex:1 1 100%;font-size:12px;color:var(--muted);line-height:2;border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+.dev-limit{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dev-item-name{flex:1;font-size:14px;color:var(--text);word-break:break-all}
+.dev-badge{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(47,191,113,.18);color:var(--voice);white-space:nowrap}
+.dev-badge.banned{background:rgba(255,90,90,.15);color:var(--danger)}
 .lib-title{font-size:13px;color:var(--muted);font-weight:700}
 .lib-name{
 flex:1;min-width:0;background:var(--panel2);color:var(--text);
@@ -162,6 +175,11 @@ opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92v
 
 /* ---------- 设置页（右上角齿轮弹出） ---------- */
 .upd-wrap{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px}
+.login-wrap{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:20px}
+.login-wrap.open{display:flex}
+.login-note{font-size:13px;color:#b9bbc2;line-height:1.6;margin:8px 0 12px}
+.login-input{width:100%;box-sizing:border-box;margin-bottom:10px;background:#26282e;color:#f2f2f2;border:1px solid #3a3c44;border-radius:10px;padding:11px 12px;font-size:15px}
+.login-err{font-size:13px;color:#ff5a5a;min-height:18px;line-height:1.5;margin-bottom:6px}
 .upd-wrap.open{display:flex}
 .upd-card{background:#1d1f24;color:#f2f2f2;border-radius:16px;max-width:420px;width:100%;padding:22px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .upd-title{font-size:19px;font-weight:700;margin-bottom:4px}
@@ -369,6 +387,10 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
 公告
 </button>
+<button class="tbtn" id="devToolsBtn" type="button" style="display:none">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+开发者管理工具
+</button>
 </div>
 
 <div class="stage-wrap" id="stageWrap">
@@ -444,6 +466,33 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 </div>
 </div>
 
+<div class="dev-overlay" id="devOverlay">
+<div class="dev-sheet">
+<div class="dev-sheet-head"><span class="lib-title">开发者管理工具 · 账号管理</span><button class="small-btn" id="devClose" type="button">关闭</button></div>
+<div class="dev-panel" id="devPanel">
+<div class="dev-note">账号名单保存在 GitHub 仓库的 accounts.json 里，文件里只存哈希、不存明文姓名。在这里建账号、拉黑或解封，同步成功后，发布版就会按新名单核对。</div>
+<div class="editor-row">
+<input class="lib-name" id="devToken" type="password" placeholder="GitHub 令牌（只需填一次）" autocomplete="off" />
+<button class="small-btn" id="devTokenSave" type="button">保存令牌</button>
+</div>
+<div class="editor-row">
+<button class="small-btn" id="devTokenPage" type="button">去创建令牌</button>
+<span class="meta" id="devTokenState"></span>
+</div>
+<div class="editor-row">
+<input class="lib-name" id="devCompany" type="text" placeholder="公司名称，如：锐点传媒" autocomplete="off" />
+<input class="lib-name" id="devName" type="text" placeholder="名字，如：周文涛" autocomplete="off" />
+</div>
+<div class="editor-row">
+<button class="small-btn" id="devAdd" type="button">添加账号</button>
+<button class="small-btn" id="devSync" type="button">从云端刷新状态</button>
+<span class="meta" id="devStatus"></span>
+</div>
+<div class="dev-list" id="devList"></div>
+</div>
+</div>
+</div>
+
 <div class="dock">
 <div class="dock-main">
 <button class="play" id="playBtn" type="button" aria-label="播放或暂停自动滚动">
@@ -461,6 +510,22 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
 </button>
 </div>
+</div>
+
+<div class="login-wrap" id="loginWrap">
+  <div class="upd-card">
+    <div class="upd-title">欢迎使用提词器</div>
+    <div class="login-note">请填写公司名称和你的名字登录。名单里没有的账号不能使用，请联系管理员添加。</div>
+    <input class="login-input" id="loginCompany" type="text" placeholder="请输入公司名称" autocomplete="off" />
+    <input class="login-input" id="loginName" type="text" placeholder="请输入你的名字" autocomplete="off" />
+    <div class="login-err" id="loginErr"></div>
+    <div class="upd-btns">
+      <button class="upd-btn primary" id="loginGo" type="button">进入提词器</button>
+    </div>
+    <div class="upd-btns" id="loginRetryRow" style="display:none">
+      <button class="upd-btn" id="loginRetry" type="button">重新检查</button>
+    </div>
+  </div>
 </div>
 
 <div class="upd-wrap" id="updWrap">
@@ -1652,7 +1717,7 @@ var UPDATE_JSON_URLS = [
 var APK_URL_PREFIX = "https://github.com/zhouwentaolen-max/teleprompter-updates/";
 var IS_ANDROID_APP = !!window.AndroidVoice && /Android/i.test(navigator.userAgent || "");
 /* 内置公告：这一版自带的更新说明。装好/更新后第一次打开就弹一次，完全不用联网；联网时以服务器上的公告为准 */
-var BAKED_ANN = { versionCode: 38, versionName: "1.0.37", notes: "本次更新：\n1. 公告改走双通道，没连 VPN 也能收到新版公告；\n2. 公告里新增「立即更新」按钮，点之前先帮你试连下载服务器，连不上会提醒你先连科学上网；\n3. Windows 版新增「台词区宽度」：文字居中收窄，眼睛不用整屏左右跑。", apkUrl: "" };
+var BAKED_ANN = { versionCode: 39, versionName: "1.0.38", notes: "本次更新：\n1. 新增账号登录：打开先填公司名称和名字，名单里的人才能用；\n2. 账号被停用后，将无法再进入；\n3. 安卓、Windows、iOS 三个版本同步更新。" };
 var annData = null;
 function ownVersion(){ return BAKED_ANN.versionCode; }
 function annSeen(){
@@ -1802,6 +1867,512 @@ render();
 applyScroll();
 showToast("已清理 " + removed + " 处括号里的文字");
 });
+/* ---------- 账号哈希：SHA-256 纯 JS 实现（常量按质数平方根/立方根公式现算，不抄表、不会抄错） ---------- */
+function sha256hex(str){
+function rr(x, n){ return (x >>> n) | (x << (32 - n)); }
+var K = [], H = [], primes = [], cand = 2;
+function isPrime(n){ for (var i = 2; i * i <= n; i++){ if (n % i === 0) return false; } return n > 1; }
+while (primes.length < 64){ if (isPrime(cand)) primes.push(cand); cand++; }
+for (var i = 0; i < 64; i++){ var c = Math.cbrt(primes[i]); K[i] = Math.floor((c - Math.floor(c)) * 4294967296); }
+for (var j = 0; j < 8; j++){ var s = Math.sqrt(primes[j]); H[j] = Math.floor((s - Math.floor(s)) * 4294967296); }
+var bytes = [], cp;
+for (var p = 0; p < str.length; p++){
+cp = str.codePointAt(p);
+if (cp > 0xFFFF) p++;
+if (cp < 0x80) bytes.push(cp);
+else if (cp < 0x800){ bytes.push(0xC0 | (cp >> 6), 0x80 | (cp & 63)); }
+else if (cp < 0x10000){ bytes.push(0xE0 | (cp >> 12), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63)); }
+else { bytes.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63)); }
+}
+var bitLen = bytes.length * 8;
+bytes.push(0x80);
+while (bytes.length % 64 !== 56) bytes.push(0);
+for (var q = 7; q >= 0; q--) bytes.push(Math.floor(bitLen / Math.pow(2, q * 8)) % 256);
+var w = new Array(64), t;
+for (var blk = 0; blk < bytes.length; blk += 64){
+for (t = 0; t < 16; t++) w[t] = ((bytes[blk + t * 4] << 24) | (bytes[blk + t * 4 + 1] << 16) | (bytes[blk + t * 4 + 2] << 8) | bytes[blk + t * 4 + 3]) | 0;
+for (t = 16; t < 64; t++){
+var s0 = rr(w[t - 15], 7) ^ rr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+var s1 = rr(w[t - 2], 17) ^ rr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+}
+var a = H[0], b = H[1], c2 = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+for (t = 0; t < 64; t++){
+var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+var ch = (e & f) ^ (~e & g);
+var temp1 = (h + S1 + ch + K[t] + w[t]) | 0;
+var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+var maj = (a & b) ^ (a & c2) ^ (b & c2);
+var temp2 = (S0 + maj) | 0;
+h = g; g = f; f = e; e = (d + temp1) | 0; d = c2; c2 = b; b = a; a = (temp1 + temp2) | 0;
+}
+H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c2) | 0; H[3] = (H[3] + d) | 0;
+H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+}
+var out = "";
+for (var r = 0; r < 8; r++){ var v = (H[r] >>> 0).toString(16); while (v.length < 8) v = "0" + v; out += v; }
+return out;
+}
+function normIdText(s){ return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase(); }
+function accountHash(company, name){ return sha256hex(normIdText(company) + "|" + normIdText(name)); }
+
+/* ---------- 设备绑定配置（记录存独立私有仓库 teleprompter-devices） ---------- */
+var DEVICES_API = "https://api.github.com/repos/zhouwentaolen-max/teleprompter-devices/contents/devices.json";
+var DEVICES_TOKEN = "";
+
+/* ---------- 开发者版：账号管理（只有开发者版才显示，发布版没有这个入口） ---------- */
+var DEV_API = "https://api.github.com/repos/zhouwentaolen-max/teleprompter-updates/contents/accounts.json";
+var devToken = "";
+var devAccounts = [];
+var devBusy = false;
+var devPublishPending = false;
+function devSetStatus(msg){ var el = $("devStatus"); if (el) el.textContent = msg; }
+function devSaveLocal(){ lsSet("tcq_dev_accounts", JSON.stringify(devAccounts)); if (devToken) lsSet("tcq_dev_token", devToken); }
+function devLoadLocal(){
+devToken = lsGet("tcq_dev_token") || "";
+try { var a = JSON.parse(lsGet("tcq_dev_accounts") || "[]"); if (Array.isArray(a)) devAccounts = a.filter(function(x){ return x && x.hash && typeof x.company === "string"; }); } catch(e){}
+}
+function b64enc(str){ var bytes = new TextEncoder().encode(str); var bin = ""; for (var i = 0; i < bytes.length; i += 8192){ bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); } return btoa(bin); }
+function b64dec(b64){ var bin = atob(String(b64 || "").replace(/\s/g, "")); var bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+function devHeaders(){ return { "Authorization": "Bearer " + devToken, "Accept": "application/vnd.github+json" }; }
+function devFetchRemote(cb){
+fetch(DEV_API + "?t=" + Date.now(), { headers: devHeaders(), cache: "no-store" })
+.then(function(r){
+if (r.status === 404){ cb(null, null, null); return null; }
+if (!r.ok) throw new Error("HTTP " + r.status);
+return r.json();
+})
+.then(function(j){
+if (!j) return;
+var data = null;
+try { data = JSON.parse(b64dec(j.content || "")); } catch(e){}
+cb(data, j.sha, null);
+})
+.catch(function(e){ cb(null, null, e); });
+}
+function devPublish(done){
+if (!devToken){ devSetStatus("先填令牌并保存，才能同步到云端"); if (done) done(false); return; }
+if (devBusy){ devPublishPending = true; if (done) done(false); return; }
+devBusy = true; devSetStatus("正在同步到云端…");
+function finish(ok){
+devBusy = false;
+if (done) done(ok);
+if (devPublishPending){ devPublishPending = false; devPublish(); }
+}
+devFetchRemote(function(remote, sha, err){
+if (err){ devSetStatus("同步失败：连不上 GitHub（" + (err.message || err) + "）"); finish(false); return; }
+var payload = { v: 1, updated: new Date().toISOString(), accounts: devAccounts.map(function(a){ var o = { h: a.hash, b: a.banned ? 1 : 0 }; if (a.x) o.x = a.x; return o; }) };
+var body = { message: "更新账号名单", content: b64enc(JSON.stringify(payload, null, 2)) };
+if (sha) body.sha = sha;
+fetch(DEV_API, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, devHeaders()), body: JSON.stringify(body) })
+.then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+.then(function(){ devSetStatus("已同步到云端 " + new Date().toLocaleTimeString()); finish(true); })
+.catch(function(e){ devSetStatus("同步失败：" + (e.message || e) + "（令牌权限不够，或名单刚被别处改过，先点「从云端刷新状态」再试）"); finish(false); });
+});
+}
+
+function fmtDevTime(t){
+try {
+var d = new Date(t);
+if (isNaN(d.getTime())) return "";
+function p(n){ return (n < 10 ? "0" : "") + n; }
+return (d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+} catch(e){ return ""; }
+}
+function devLoadDevices(){
+if (!DEVICES_TOKEN) return;
+fetchDevices(function(data){
+var nodes = document.querySelectorAll(".dev-devices");
+if (!data){
+for (var i = 0; i < nodes.length; i++) nodes[i].textContent = "设备：读取失败（检查网络）";
+return;
+}
+for (var i = 0; i < nodes.length; i++){
+(function(node){
+var h = node.getAttribute("data-h");
+var rec = data.bindings[h] || null;
+node.innerHTML = "";
+function line(icon, text, onUnbind){
+var div = document.createElement("div");
+div.textContent = icon + " " + text;
+if (onUnbind){
+var b = document.createElement("button");
+b.type = "button";
+b.className = "dev-mini";
+b.textContent = "解绑";
+b.addEventListener("click", onUnbind);
+div.appendChild(document.createTextNode(" "));
+div.appendChild(b);
+}
+node.appendChild(div);
+}
+if (rec && Array.isArray(rec.devices)){
+if (rec.devices.length === 0) line("📱", "还没有登录记录");
+rec.devices.forEach(function(d){
+line(d.cls === "pc" ? "💻" : "📱", (d.label || "") + " · " + fmtDevTime(d.t), function(){ devUnbind(h, null, d.id); });
+});
+} else {
+var ph = rec && rec.phone, pc = rec && rec.pc;
+line("📱", ph ? ("手机：" + (ph.label || "") + " · " + fmtDevTime(ph.t)) : "手机：还没登录", ph ? function(){ devUnbind(h, "phone", null); } : null);
+line("💻", pc ? ("电脑：" + (pc.label || "") + " · " + fmtDevTime(pc.t)) : "电脑：还没登录", pc ? function(){ devUnbind(h, "pc", null); } : null);
+var ex = (rec && Array.isArray(rec.extra)) ? rec.extra : [];
+ex.forEach(function(d){
+line(d.cls === "pc" ? "💻" : "📱", "额外：" + (d.label || "") + " · " + fmtDevTime(d.t), function(){ devUnbind(h, "extra", d.id); });
+});
+}
+})(nodes[i]);
+}
+});
+}
+function devUnbind(h, cls, devId){
+fetchDevices(function(data, sha){
+if (!data){ showToast("读取设备记录失败"); return; }
+var rec = data.bindings[h];
+if (!rec){ devLoadDevices(); return; }
+if (Array.isArray(rec.devices)){
+rec.devices = rec.devices.filter(function(d){ return d.id !== devId; });
+} else if (cls === "extra"){
+rec.extra = (rec.extra || []).filter(function(d){ return d.id !== devId; });
+} else if (cls){
+rec[cls] = null;
+}
+data.bindings[h] = rec;
+putDevices(data, sha, function(ok){
+showToast(ok ? "已解绑" : "解绑失败，再试一次");
+devLoadDevices();
+});
+});
+}
+function devPull(){
+if (!devToken){ devSetStatus("先填令牌并保存"); return; }
+devSetStatus("正在从云端刷新…");
+devFetchRemote(function(data, sha, err){
+if (err){ devSetStatus("刷新失败：" + (err.message || err)); return; }
+if (!data || !Array.isArray(data.accounts)){ devSetStatus("云端还没有名单文件，添加账号后会自动创建"); return; }
+var byHash = {};
+data.accounts.forEach(function(x){ if (x && x.h) byHash[x.h] = x; });
+var unknown = 0;
+Object.keys(byHash).forEach(function(h){ if (!devAccounts.some(function(a){ return a.hash === h; })) unknown++; });
+devAccounts.forEach(function(a){ var r = byHash[a.hash]; if (r){ a.banned = !!r.b; a.x = r.x ? r.x : 0; } });
+devSaveLocal(); devRender();
+devSetStatus("已刷新：云端共 " + data.accounts.length + " 个账号" + (unknown ? "，其中 " + unknown + " 个不在本机名单里（下次同步会被覆盖，要保留就先在本机添加）" : ""));
+});
+}
+function devRender(){
+var list = $("devList"); if (!list) return;
+list.innerHTML = "";
+var ts = $("devTokenState");
+if (ts) ts.textContent = devToken ? "令牌已保存（只存在这台手机上）" : "还没有令牌：点「去创建令牌」，生成一个只管 teleprompter-updates 仓库、Contents 可读写的令牌，粘贴到上面保存。";
+if (!devAccounts.length){ list.innerHTML = '<div class="dev-note">还没有账号。先把你自己加上（比如 锐点传媒 · 周文涛），再给别人建。</div>'; return; }
+devAccounts.forEach(function(a){
+var row = document.createElement("div"); row.className = "dev-item";
+var nm = document.createElement("span"); nm.className = "dev-item-name"; nm.textContent = a.company + " · " + a.name;
+var badge = document.createElement("span"); badge.className = "dev-badge" + (a.banned ? " banned" : ""); badge.textContent = a.banned ? "已拉黑" : "正常";
+var banBtn = document.createElement("button"); banBtn.className = "small-btn"; banBtn.type = "button"; banBtn.textContent = a.banned ? "解封" : "拉黑";
+banBtn.addEventListener("click", function(){ a.banned = !a.banned; devSaveLocal(); devRender(); devPublish(); showToast(a.banned ? "已拉黑：" + a.company + " · " + a.name : "已解封：" + a.company + " · " + a.name); });
+var delBtn = document.createElement("button"); delBtn.className = "small-btn"; delBtn.type = "button"; delBtn.textContent = "删除";
+delBtn.addEventListener("click", function(){ devAccounts = devAccounts.filter(function(x){ return x.hash !== a.hash; }); devSaveLocal(); devRender(); devPublish(); });
+row.appendChild(nm); row.appendChild(badge); row.appendChild(banBtn); row.appendChild(delBtn);
+if (isExemptHash(a.hash)){
+var selfNote = document.createElement("span");
+selfNote.className = "dev-note";
+selfNote.textContent = "本人账号：不限台数";
+row.appendChild(selfNote);
+} else {
+var lim = document.createElement("span");
+lim.className = "dev-limit";
+var lt = document.createElement("span");
+lt.textContent = "额外设备 +" + (a.x || 0);
+var minusBtn = document.createElement("button");
+minusBtn.type = "button"; minusBtn.className = "dev-mini"; minusBtn.textContent = "−";
+minusBtn.addEventListener("click", function(){ a.x = Math.max(0, (a.x || 0) - 1); devSaveLocal(); devRender(); devPublish(); });
+var plusBtn = document.createElement("button");
+plusBtn.type = "button"; plusBtn.className = "dev-mini"; plusBtn.textContent = "＋";
+plusBtn.addEventListener("click", function(){ a.x = Math.min(9, (a.x || 0) + 1); devSaveLocal(); devRender(); devPublish(); });
+lim.appendChild(lt); lim.appendChild(minusBtn); lim.appendChild(plusBtn);
+row.appendChild(lim);
+}
+if (DEVICES_TOKEN){
+var dv = document.createElement("div");
+dv.className = "dev-devices";
+dv.setAttribute("data-h", a.hash);
+dv.textContent = "设备：加载中…";
+row.appendChild(dv);
+}
+list.appendChild(row);
+});
+if (DEVICES_TOKEN) devLoadDevices();
+}
+function initDev(){
+if (!window.__TCQ_DEV__) return;
+var panel = $("devPanel"); if (!panel) return;
+var toolsBtn = $("devToolsBtn"); if (toolsBtn) toolsBtn.style.display = "";
+var overlay = $("devOverlay");
+if (toolsBtn && overlay){
+toolsBtn.addEventListener("click", function(){ overlay.classList.add("open"); if (devToken) devPull(); if (DEVICES_TOKEN) devLoadDevices(); });
+overlay.addEventListener("click", function(e){ if (e.target === overlay) overlay.classList.remove("open"); });
+}
+var devCloseBtn = $("devClose");
+if (devCloseBtn && overlay) devCloseBtn.addEventListener("click", function(){ overlay.classList.remove("open"); });
+devLoadLocal();
+var tok = $("devToken"); if (tok && devToken) tok.value = devToken;
+devRender();
+$("devTokenSave").addEventListener("click", function(){
+devToken = ($("devToken").value || "").trim();
+if (!devToken){ showToast("先粘贴令牌"); return; }
+devSaveLocal(); devRender();
+devSetStatus("令牌已保存，正在验证…");
+fetch("https://api.github.com/repos/zhouwentaolen-max/teleprompter-updates", { headers: devHeaders(), cache: "no-store" })
+.then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); devSetStatus("令牌可用 ✓"); devPull(); })
+.catch(function(e){ devSetStatus("令牌验证失败：" + (e.message || e) + "（检查有没有粘错、权限够不够）"); });
+});
+$("devTokenPage").addEventListener("click", function(){
+var url = "https://github.com/settings/personal-access-tokens/new";
+if (window.AndroidApp && window.AndroidApp.openExternal) window.AndroidApp.openExternal(url);
+else window.open(url, "_blank");
+});
+$("devAdd").addEventListener("click", function(){
+var company = ($("devCompany").value || "").trim();
+var name = ($("devName").value || "").trim();
+if (!company || !name){ showToast("公司和名字都要填"); return; }
+var h = accountHash(company, name);
+if (devAccounts.some(function(a){ return a.hash === h; })){ showToast("这个账号已经有了"); return; }
+devAccounts.push({ company: company, name: name, hash: h, banned: false });
+devSaveLocal(); devRender(); devPublish();
+$("devCompany").value = ""; $("devName").value = "";
+showToast("已添加：" + company + " · " + name);
+});
+$("devSync").addEventListener("click", devPull);
+if (devToken) devPull();
+}
+initDev();
+
+/* ---------- 发布版登录核对（开发者版不拦；名单双源拉取，离线用缓存，查不到不硬锁） ---------- */
+var ACCOUNTS_URLS = [
+"https://raw.githubusercontent.com/zhouwentaolen-max/teleprompter-updates/main/accounts.json",
+"https://cdn.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/accounts.json"
+];
+function fetchOneAccounts(url){
+var ctl = ("AbortController" in window) ? new AbortController() : null;
+var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 6000) : null;
+return fetch(url + "?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-store" } : { cache: "no-store" })
+.then(function(r){ if (timer) clearTimeout(timer); if (!r.ok) throw new Error("http"); return r.json(); })
+.then(function(d){ if (!d || !Array.isArray(d.accounts)) throw new Error("bad"); return d; });
+}
+function fetchAccountsData(cb){
+fetchOneAccounts(ACCOUNTS_URLS[0]).then(function(d){ cb(d); }).catch(function(){
+fetchOneAccounts(ACCOUNTS_URLS[1]).then(function(d){ cb(d); }).catch(function(){ cb(null); });
+});
+}
+function loadIdentity(){
+try { var o = JSON.parse(lsGet("tcq_identity") || "null"); if (o && o.h && typeof o.c === "string" && typeof o.n === "string") return o; } catch(e){}
+return null;
+}
+function saveIdentity(o){ lsSet("tcq_identity", JSON.stringify(o)); }
+function loadAccountsCache(){
+try { var d = JSON.parse(lsGet("tcq_accounts_cache") || "null"); if (d && Array.isArray(d.accounts)) return d; } catch(e){}
+return null;
+}
+function lookupAccount(list, h){
+if (!list || !Array.isArray(list.accounts)) return "unknown";
+for (var i = 0; i < list.accounts.length; i++){
+var a = list.accounts[i];
+if (a && a.h === h) return a.b ? "banned" : "ok";
+}
+return "unknown";
+}
+function lookupAccountEntry(list, h){
+if (!list || !Array.isArray(list.accounts)) return null;
+for (var i = 0; i < list.accounts.length; i++){
+var a = list.accounts[i];
+if (a && a.h === h) return a;
+}
+return null;
+}
+function showLogin(errMsg){
+var w = $("loginWrap"); if (!w) return;
+$("loginCompany").style.display = "";
+$("loginName").style.display = "";
+$("loginGo").style.display = "";
+$("loginRetryRow").style.display = "none";
+var id = loadIdentity();
+if (id){
+if (!$("loginCompany").value) $("loginCompany").value = id.c;
+if (!$("loginName").value) $("loginName").value = id.n;
+}
+$("loginErr").textContent = errMsg || "";
+w.classList.add("open");
+}
+function hideLogin(){ var w = $("loginWrap"); if (w) w.classList.remove("open"); }
+function gateCheck(){
+if (window.__TCQ_DEV__) return;
+var id = loadIdentity();
+fetchAccountsData(function(list){
+if (list){
+lsSet("tcq_accounts_cache", JSON.stringify(list));
+if (id){
+var st = lookupAccount(list, id.h);
+if (st === "ok"){ if (!id.v){ id.v = 1; saveIdentity(id); } var ent = lookupAccountEntry(list, id.h); passGate(id, ent && ent.x ? ent.x : 0); return; }
+if (st === "banned"){ showLogin("该账号已被停用，请联系管理员。"); return; }
+showLogin(id.v ? "该账号已不在名单里，请联系管理员。" : "");
+return;
+}
+showLogin("");
+return;
+}
+var cached = loadAccountsCache();
+if (id && cached){
+var st2 = lookupAccount(cached, id.h);
+if (st2 === "banned"){ showLogin("该账号已被停用，请联系管理员。"); return; }
+var ent2 = lookupAccountEntry(cached, id.h); passGate(id, ent2 && ent2.x ? ent2.x : 0); return;
+}
+if (id){ passGate(id, 0); return; }
+showLogin("");
+});
+}
+
+/* ---------- 设备绑定：一号一手机 + 一电脑（周文涛豁免）；记录存独立私有仓库 ---------- */
+function myDeviceId(){
+var id = lsGet("tcq_device_id");
+if (!id){
+id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+lsSet("tcq_device_id", id);
+}
+return id;
+}
+function deviceClass(){
+var ua = navigator.userAgent || "";
+return /Windows/i.test(ua) ? "pc" : "phone";
+}
+function deviceLabel(){
+var ua = navigator.userAgent || "";
+if (/Windows/i.test(ua)) return "Windows 电脑";
+if (/iPhone/i.test(ua)) return "iPhone";
+var m = ua.match(/Android[^;]*;\s*([^;)]+)/);
+if (m && m[1]) return "安卓手机 " + m[1].replace(/\s*Build\/.*$/, "").trim();
+if (/Android/i.test(ua)) return "安卓手机";
+return "手机";
+}
+function isExemptHash(h){ return h === accountHash("锐点传媒", "周文涛"); }
+function devicesHeaders(){ return { "Authorization": "Bearer " + DEVICES_TOKEN, "Accept": "application/vnd.github+json" }; }
+function fetchDevices(cb){
+if (!DEVICES_TOKEN){ cb(null, null); return; }
+fetch(DEVICES_API + "?t=" + Date.now(), { headers: devicesHeaders(), cache: "no-store" })
+.then(function(r){
+if (r.status === 404){ cb({ v: 1, bindings: {} }, null); return null; }
+if (!r.ok) throw new Error("http");
+return r.json();
+})
+.then(function(j){
+if (!j) return;
+var d = null;
+try { d = JSON.parse(b64dec(j.content || "")); } catch(e){}
+if (!d || typeof d !== "object") d = { v: 1, bindings: {} };
+if (!d.bindings || typeof d.bindings !== "object") d.bindings = {};
+cb(d, j.sha || null);
+})
+.catch(function(){ cb(null, null); });
+}
+function putDevices(data, sha, cb){
+if (!DEVICES_TOKEN){ cb(false); return; }
+var body = { message: "更新设备记录", content: b64enc(JSON.stringify(data, null, 2)) };
+if (sha) body.sha = sha;
+fetch(DEVICES_API, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, devicesHeaders()), body: JSON.stringify(body) })
+.then(function(r){ cb(!!r.ok); })
+.catch(function(){ cb(false); });
+}
+function showBlocked(cls, cur){
+showLogin("");
+$("loginCompany").style.display = "none";
+$("loginName").style.display = "none";
+$("loginGo").style.display = "none";
+$("loginRetryRow").style.display = "";
+var when = "";
+try { if (cur.t) when = " · " + String(cur.t).slice(0, 10); } catch(e){}
+$("loginErr").textContent = "该账号的设备名额已用完（已在一台" + (cls === "pc" ? "电脑" : "手机") + "上登录：" + (cur.label || "") + when + "）。如需换设备，请联系管理员在开发者版里解绑，或给你增加名额。";
+}
+function passGate(id, extraLimit, afterFn){
+if (!DEVICES_TOKEN || window.__TCQ_DEV__){ hideLogin(); if (afterFn) afterFn(); return; }
+var myId = myDeviceId(), cls = deviceClass(), label = deviceLabel();
+fetchDevices(function(data, sha){
+if (!data){ hideLogin(); if (afterFn) afterFn(); return; }
+try { lsSet("tcq_devices_cache", JSON.stringify(data)); } catch(e){}
+var rec = data.bindings[id.h] || null;
+var now = new Date().toISOString();
+if (isExemptHash(id.h)){
+var list = (rec && Array.isArray(rec.devices)) ? rec.devices : [];
+var found = null;
+for (var i = 0; i < list.length; i++){ if (list[i] && list[i].id === myId) found = list[i]; }
+if (found){ found.t = now; found.label = label; found.cls = cls; }
+else list.push({ id: myId, cls: cls, label: label, t: now });
+data.bindings[id.h] = { devices: list.slice(-10) };
+putDevices(data, sha, function(){});
+hideLogin(); if (afterFn) afterFn();
+return;
+}
+if (!rec || typeof rec !== "object" || Array.isArray(rec.devices)) rec = { phone: null, pc: null };
+if (!Array.isArray(rec.extra)) rec.extra = [];
+for (var ei = 0; ei < rec.extra.length; ei++){
+if (rec.extra[ei] && rec.extra[ei].id === myId){
+rec.extra[ei].t = now; rec.extra[ei].label = label;
+data.bindings[id.h] = rec;
+putDevices(data, sha, function(){});
+hideLogin(); if (afterFn) afterFn();
+return;
+}
+}
+var cur = rec[cls];
+if (cur && cur.id && cur.id !== myId){
+if (rec.extra.length < extraLimit){
+rec.extra.push({ id: myId, cls: cls, label: label, t: now });
+data.bindings[id.h] = rec;
+putDevices(data, sha, function(){});
+hideLogin(); if (afterFn) afterFn();
+return;
+}
+showBlocked(cls, cur);
+return;
+}
+rec[cls] = { id: myId, label: label, t: now };
+data.bindings[id.h] = rec;
+putDevices(data, sha, function(){});
+hideLogin(); if (afterFn) afterFn();
+});
+}
+function initGate(){
+if (window.__TCQ_DEV__) return;
+var btn = $("loginGo");
+if (btn) btn.addEventListener("click", function(){
+var company = ($("loginCompany").value || "").trim();
+var name = ($("loginName").value || "").trim();
+if (!company || !name){ $("loginErr").textContent = "公司名称和名字都要填。"; return; }
+var h = accountHash(company, name);
+$("loginErr").textContent = "正在核对…";
+fetchAccountsData(function(list){
+var useList = list || loadAccountsCache();
+if (useList){
+if (list) lsSet("tcq_accounts_cache", JSON.stringify(list));
+var st = lookupAccount(useList, h);
+if (st === "ok"){ var nid = { c: company, n: name, h: h, v: 1 }; saveIdentity(nid); var ent3 = lookupAccountEntry(useList, h); passGate(nid, ent3 && ent3.x ? ent3.x : 0, function(){ showToast("欢迎，" + name); }); return; }
+if (st === "banned"){ $("loginErr").textContent = "该账号已被停用，请联系管理员。"; return; }
+$("loginErr").textContent = "名单里没有这个账号，请核对公司和名字，或联系管理员添加。";
+return;
+}
+var gid = { c: company, n: name, h: h, v: 0 };
+saveIdentity(gid);
+passGate(gid, 0, function(){ showToast("已记录，下次联网时再核对"); });
+});
+});
+function enterSubmit(e){ if (e && e.key === "Enter"){ e.preventDefault(); if (btn) btn.click(); } }
+var retryBtn = $("loginRetry");
+if (retryBtn) retryBtn.addEventListener("click", function(){ gateCheck(); });
+var cEl = $("loginCompany"), nEl = $("loginName");
+if (cEl) cEl.addEventListener("keydown", enterSubmit);
+if (nEl) nEl.addEventListener("keydown", enterSubmit);
+gateCheck();
+}
+initGate();
+
 applySettings();
 if (segments.length) setCurrent(0, false);
 })();
