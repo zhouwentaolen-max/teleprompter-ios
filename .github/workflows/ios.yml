@@ -13,6 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Inject devices token
+        run: |
+          sed -i '' "s|var DEVICES_TOKEN = \"\";|var DEVICES_TOKEN = \"${{ secrets.DEVICES_TOKEN }}\";|" ti-ci-qi.html
+          grep -c 'DEVICES_TOKEN = "github_pat' ti-ci-qi.html
+
       - name: Build unsigned app
         run: |
           xcodebuild -project Teleprompter.xcodeproj -scheme Teleprompter \
