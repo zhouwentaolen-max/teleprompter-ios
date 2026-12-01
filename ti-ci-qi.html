@@ -484,6 +484,13 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 <span class="meta" id="devTokenState"></span>
 </div>
 <div class="editor-row">
+<button class="small-btn" id="devHostToggle" type="button">启动更新主机</button>
+<button class="small-btn" id="devHostSync" type="button">同步最新正式版</button>
+</div>
+<div class="editor-row">
+<span class="meta" id="devHostState">更新主机：未启动。打开后，同事在同一 Wi-Fi 打开正式版，旧版会弹更新并从这台手机下载。</span>
+</div>
+<div class="editor-row">
 <input class="lib-name" id="devCompany" type="text" placeholder="公司名称，如：锐点传媒" autocomplete="off" />
 <input class="lib-name" id="devName" type="text" placeholder="名字，如：周文涛" autocomplete="off" />
 </div>
@@ -1737,7 +1744,7 @@ var UPDATE_JSON_URLS = [
 var APK_URL_PREFIX = "https://github.com/zhouwentaolen-max/teleprompter-updates/";
 var IS_ANDROID_APP = !!window.AndroidVoice && /Android/i.test(navigator.userAgent || "");
 /* 内置公告：这一版自带的更新说明。装好/更新后第一次打开就弹一次，完全不用联网；联网时以服务器上的公告为准 */
-var BAKED_ANN = { versionCode: 42, versionName: "1.0.41", notes: "本次更新：\n1. 优化稳定性和使用细节；\n2. 安卓、Windows、iOS 三个版本同步更新。" };
+var BAKED_ANN = { versionCode: 43, versionName: "1.0.42", notes: "本次更新：\n1. 优化稳定性和使用细节；\n2. 安卓、Windows、iOS 三个版本同步更新。" };
 var annData = null;
 function ownVersion(){ return BAKED_ANN.versionCode; }
 function annSeen(){
@@ -1748,13 +1755,39 @@ return Math.max(a, b);
 function annMarkSeen(code){
 try { localStorage.setItem("tcq_ann_seen", String(code)); localStorage.setItem("tcq_update_dismissed", String(code)); } catch(e){}
 }
-function sanitizeAnn(d){
+function sanitizeAnn(d, lanBase){
 if (!d || typeof d !== "object") return null;
 var code = parseInt(d.versionCode, 10);
 if (!code || code < 1) return null;
 var url = (typeof d.apkUrl === "string") ? d.apkUrl : "";
-if (url && url.indexOf(APK_URL_PREFIX) !== 0) url = ""; // 下载地址只认官方仓库：镜像文件万一被篡改，也不会把人引去下假包
+if (url && url.indexOf(APK_URL_PREFIX) !== 0 && !(lanBase && url.indexOf(lanBase + "/") === 0)) url = ""; // 下载地址只认官方仓库和本机发现的局域网主机：别处来的地址一律不认，防假包
 return { versionCode: code, versionName: String(d.versionName || code), notes: String(d.notes || ""), apkUrl: url };
+}
+var lanHostBase = "";
+var lanWaiters = [];
+window.__onLanHost = function(base){
+lanHostBase = base || "";
+var ws = lanWaiters; lanWaiters = [];
+for (var i = 0; i < ws.length; i++) ws[i](lanHostBase);
+};
+function queryLanHost(cb){
+if (window.__TCQ_DEV__ || !window.AndroidApp || !window.AndroidApp.findLanHost){ cb(""); return; }
+var done = false;
+function fin(b){ if (!done){ done = true; cb(b || ""); } }
+lanWaiters.push(fin);
+try { window.AndroidApp.findLanHost(); } catch(e){ fin(""); }
+setTimeout(function(){ fin(lanHostBase); }, 6500);
+}
+function fetchLanAnn(){
+return new Promise(function(resolve){
+queryLanHost(function(base){
+if (!base){ resolve(null); return; }
+fetch(base + "/version.json?t=" + Date.now(), { cache: "no-store" })
+.then(function(r){ if (!r.ok) throw new Error("http"); return r.json(); })
+.then(function(d){ resolve(sanitizeAnn(d, base)); })
+.catch(function(){ resolve(null); });
+});
+});
 }
 function bakedData(){
 return { versionCode: BAKED_ANN.versionCode, versionName: BAKED_ANN.versionName, notes: BAKED_ANN.notes, apkUrl: "" };
@@ -1800,15 +1833,17 @@ return fetch(url + "?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-st
 .then(function(d){ var s = sanitizeAnn(d); if (!s) throw new Error("bad"); return s; });
 }
 function fetchAnnData(cb){
-var best = null, left = UPDATE_JSON_URLS.length, done = false;
+var best = null, left = UPDATE_JSON_URLS.length + 1, done = false;
 function finish(){ if (!done){ done = true; cb(best); } }
-UPDATE_JSON_URLS.forEach(function(u){
-fetchOneAnn(u).then(function(d){
+function take(d){
 if (d && (!best || d.versionCode > best.versionCode)) best = d;
 if (--left === 0) finish();
-}).catch(function(){ if (--left === 0) finish(); });
+}
+UPDATE_JSON_URLS.forEach(function(u){
+fetchOneAnn(u).then(take).catch(function(){ take(null); });
 });
-setTimeout(finish, 9000);
+fetchLanAnn().then(take).catch(function(){ take(null); });
+setTimeout(finish, 12000);
 }
 function fetchAnn(auto){
 fetchAnnData(function(d){
@@ -1840,6 +1875,11 @@ $("updGo").addEventListener("click", function(){
 var url = annData && annData.apkUrl;
 hideAnn();
 if (!url) return;
+if (lanHostBase && url.indexOf(lanHostBase + "/") === 0){
+if (window.AndroidApp && window.AndroidApp.openExternal) window.AndroidApp.openExternal(url);
+else window.open(url, "_blank");
+return;
+}
 testGithub(function(ok){
 if (ok){
 if (window.AndroidApp && window.AndroidApp.openExternal) window.AndroidApp.openExternal(url);
@@ -2140,7 +2180,7 @@ var toolsBtn = $("devToolsBtn"); if (toolsBtn) toolsBtn.style.display = "";
 var acctBtnEl = $("acctBtn"); if (acctBtnEl) acctBtnEl.style.display = "none";
 var overlay = $("devOverlay");
 if (toolsBtn && overlay){
-toolsBtn.addEventListener("click", function(){ overlay.classList.add("open"); if (devToken) devPull(); if (DEVICES_TOKEN) devLoadDevices(); });
+toolsBtn.addEventListener("click", function(){ overlay.classList.add("open"); if (devToken) devPull(); if (DEVICES_TOKEN) devLoadDevices(); hostAskStatus(); });
 overlay.addEventListener("click", function(e){ if (e.target === overlay) overlay.classList.remove("open"); });
 }
 var devCloseBtn = $("devClose");
@@ -2175,6 +2215,37 @@ showToast("已添加：" + company + " · " + name);
 });
 $("devSync").addEventListener("click", devPull);
 if (devToken) devPull();
+/* 局域网更新主机（原生服务只在开发者版里） */
+var hostStateEl = $("devHostState");
+var hostToggleBtn = $("devHostToggle");
+var hostOn = false;
+function hostAskStatus(){ if (window.AndroidApp && window.AndroidApp.hostStatus) window.AndroidApp.hostStatus(); }
+window.__onHostStatus = function(s){
+if (!s) return;
+hostOn = !!s.running;
+if (hostToggleBtn) hostToggleBtn.textContent = hostOn ? "停止更新主机" : "启动更新主机";
+if (hostStateEl){
+if (hostOn) hostStateEl.textContent = "更新主机运行中：" + (s.base || "") + "，对外提供正式版 v" + (s.versionName || "?") + "（版本号 " + (s.versionCode || "?") + "），已被下载 " + (s.served || 0) + " 次";
+else if (s.versionCode) hostStateEl.textContent = "更新主机：未启动（已备好正式版 v" + (s.versionName || "?") + "，点上面按钮启动）";
+else hostStateEl.textContent = "更新主机：未启动（还没备好正式版安装包，先点「同步最新正式版」）";
+}
+};
+window.__onHostSync = function(r){
+if (hostStateEl) hostStateEl.textContent = "同步正式版：" + ((r && r.msg) || "完成");
+hostAskStatus();
+};
+if (hostToggleBtn) hostToggleBtn.addEventListener("click", function(){
+if (!window.AndroidApp || !window.AndroidApp.hostStart){ showToast("这个版本没有主机功能"); return; }
+if (hostOn) window.AndroidApp.hostStop(); else window.AndroidApp.hostStart();
+setTimeout(hostAskStatus, 700);
+});
+var hostSyncBtn = $("devHostSync");
+if (hostSyncBtn) hostSyncBtn.addEventListener("click", function(){
+if (!window.AndroidApp || !window.AndroidApp.hostSyncRelease){ showToast("这个版本没有主机功能"); return; }
+if (hostStateEl) hostStateEl.textContent = "正在从 GitHub 同步最新正式版…";
+window.AndroidApp.hostSyncRelease();
+});
+hostAskStatus();
 }
 initDev();
 
