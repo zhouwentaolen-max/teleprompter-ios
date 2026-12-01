@@ -213,6 +213,7 @@ background:var(--panel2);color:var(--text);display:flex;align-items:center;justi
 .icon-btn svg{width:21px;height:21px}
 .sliders{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
 .slider-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.win-only{display:none} body.is-win .win-only{display:flex}
 .slider-row label{flex:none;width:58px;font-weight:600}
 .slider-row output{flex:none;width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}
 input[type="range"]{flex:1;accent-color:var(--accent);height:36px;min-width:0}
@@ -530,6 +531,13 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 <button class="step-btn" type="button" data-for="redlineRange" data-delta="-1" aria-label="红线往上">−</button>
 <button class="step-btn" type="button" data-for="redlineRange" data-delta="1" aria-label="红线往下">＋</button>
 </div>
+<div class="slider-row win-only">
+<label for="widthRange">台词区宽度</label>
+<input type="range" id="widthRange" min="40" max="100" step="5" value="100" />
+<output id="widthOut">100%</output>
+<button class="step-btn" type="button" data-for="widthRange" data-delta="-5" aria-label="调窄">−</button>
+<button class="step-btn" type="button" data-for="widthRange" data-delta="5" aria-label="调宽">＋</button>
+</div>
 </div>
 <div class="opt-rows">
 <div class="opt-row">
@@ -545,7 +553,7 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 <button class="small-btn" id="sheetTopBtn" type="button">回到顶部</button>
 <button class="small-btn" id="sheetMirrorBtn" type="button">镜像翻转</button>
 </div>
-<div class="hint">两种用法：<b>自动滚动</b>点左侧黄色圆形播放键，稿子按设定速度往上走，点提词区任意位置就能暂停、再点恢复；随时能用手滑动调整，滑动时滚动不会停，松手立刻继续走；<b>语音跟读</b>点绿色按钮后对着手机念，念到哪儿高亮跟到哪儿、滚到哪儿。红色横线是眼睛看的位置，在设置里能调<b>红线位置</b>（共 10 档，数字越小越靠上、越大越靠下），语音跟读时正在念的那句会停在红线那里。点右上角<b>「全屏提词」</b>会铺满整个屏幕，手机横过来字更大，竖起来也能提词；提词时双击屏幕可以唤出或收起底部小控制条，小控制条上有设置、回到顶部、减速、播放/暂停、加速、语音跟读六个按钮，减速/加速每点一次调 0.1 档速度，长按任意一个按钮拖动就能在小条里调换位置，顺序会自动记住；退出提词的按钮在提词时屏幕左上角，是个＜形的小圆钮。右上角齿轮是<b>设置</b>：速度、字号、粗细、行间距、跳读行数、识别要求、红线位置都在里面改，还能切换识别换行、清理括号里的文字、一键回到顶部。跟读时跟不上就把<b>识别要求</b>调低；跟读乱往后跳，就把<b>跳读行数</b>调小、或把识别要求调高。横屏和竖屏的速度、字号是分开记的，切回来还是上次调好的。文案会自动保存，退出再进还是上次的稿子。顶部的<b>公告</b>按钮随时能看最新公告；有新公告时，第一次打开会自动弹一次，看过就不再弹。稿子快念完时，最后两行会停在屏幕顶部附近，眼睛不用再往下找。</div>
+<div class="hint">两种用法：<b>自动滚动</b>点左侧黄色圆形播放键，稿子按设定速度往上走，点提词区任意位置就能暂停、再点恢复；随时能用手滑动调整，滑动时滚动不会停，松手立刻继续走；<b>语音跟读</b>点绿色按钮后对着手机念，念到哪儿高亮跟到哪儿、滚到哪儿。红色横线是眼睛看的位置，在设置里能调<b>红线位置</b>（共 10 档，数字越小越靠上、越大越靠下），语音跟读时正在念的那句会停在红线那里。点右上角<b>「全屏提词」</b>会铺满整个屏幕，手机横过来字更大，竖起来也能提词；提词时双击屏幕可以唤出或收起底部小控制条，小控制条上有设置、回到顶部、减速、播放/暂停、加速、语音跟读六个按钮，减速/加速每点一次调 0.1 档速度，长按任意一个按钮拖动就能在小条里调换位置，顺序会自动记住；退出提词的按钮在提词时屏幕左上角，是个＜形的小圆钮。右上角齿轮是<b>设置</b>：速度、字号、粗细、行间距、跳读行数、识别要求、红线位置都在里面改，还能切换识别换行、清理括号里的文字、一键回到顶部。跟读时跟不上就把<b>识别要求</b>调低；跟读乱往后跳，就把<b>跳读行数</b>调小、或把识别要求调高。横屏和竖屏的速度、字号是分开记的，切回来还是上次调好的。文案会自动保存，退出再进还是上次的稿子。顶部的<b>公告</b>按钮随时能看最新公告；有新公告时，第一次打开会自动弹一次，看过就不再弹；公告说有新版时，点里面的「立即更新」就能升级。稿子快念完时，最后两行会停在屏幕顶部附近，眼睛不用再往下找。</div>
 </div>
 </div>
 
@@ -727,7 +735,7 @@ showToast("已保存「" + name + "」");
 
 /* ---------- 显示设置：字体颜色 / 背景颜色 / 高亮方式（存在手机本地） ---------- */
 var LS_SETTINGS = "tcq_settings";
-var settings = { font: "#ffffff", bg: "#000000", hl: "all", weight: 5, gap: 5, breaks: true, skip: 1, rec: 1, redline: 5, miniOrder: ["miniSettings", "miniTop", "miniSlower", "miniPlay", "miniFaster", "miniVoice"], ori: { p: { speed: 3.5, font: 40 }, l: { speed: 3.5, font: 40 } } }; // 粗细 5（字重 500），行间距 5，默认识别换行；跳读行数 1、识别要求 1（低）；红线位置 5（共 10 档，档位×8% 为红线离顶部的高度）；小条六个按钮（设置/回到顶部/减速/播放/加速/语音跟读），退出键单独放在提词时左上角；miniOrder 是小条按钮的顺序（长按拖动可改）；速度、字号按横竖屏分开存（p=竖屏，l=横屏）
+var settings = { font: "#ffffff", bg: "#000000", hl: "all", weight: 5, gap: 5, breaks: true, skip: 1, rec: 1, redline: 5, miniOrder: ["miniSettings", "miniTop", "miniSlower", "miniPlay", "miniFaster", "miniVoice"], width: 100, ori: { p: { speed: 3.5, font: 40 }, l: { speed: 3.5, font: 40 } } }; // 粗细 5（字重 500），行间距 5，默认识别换行；跳读行数 1、识别要求 1（低）；红线位置 5（共 10 档，档位×8% 为红线离顶部的高度）；小条六个按钮（设置/回到顶部/减速/播放/加速/语音跟读），退出键单独放在提词时左上角；miniOrder 是小条按钮的顺序（长按拖动可改）；速度、字号按横竖屏分开存（p=竖屏，l=横屏）
 var curOri = (window.innerWidth > window.innerHeight) ? "l" : "p";
 function oriKey(){ return (window.innerWidth > window.innerHeight) ? "l" : "p"; }
 function loadSettings(){
@@ -745,6 +753,7 @@ if (typeof o.gap === "number" && o.gap >= 0 && o.gap <= 10) settings.gap = o.gap
 if (typeof o.skip === "number" && o.skip >= 0 && o.skip <= 5) settings.skip = Math.round(o.skip);
 if (typeof o.rec === "number" && o.rec >= 1 && o.rec <= 5) settings.rec = Math.round(o.rec);
 if (typeof o.redline === "number" && o.redline >= 1 && o.redline <= 10) settings.redline = Math.round(o.redline);
+if (typeof o.width === "number" && o.width >= 40 && o.width <= 100) settings.width = Math.round(o.width);
 if (typeof o.breaks === "boolean") settings.breaks = o.breaks;
 if (Array.isArray(o.miniOrder)){
 var needIds = ["miniSettings", "miniTop", "miniSlower", "miniPlay", "miniFaster", "miniVoice"];
@@ -770,6 +779,23 @@ function guideFrac(){ return settings.redline * 0.08; }
 function applyRedline(){
 var g = document.querySelector(".guide");
 if (g) g.style.top = (settings.redline * 8) + "%";
+}
+/* ---------- 台词区宽度：只做 Windows 版（电脑屏宽，整屏一行太长）。以屏幕中心为准、左右两边一起收窄 ---------- */
+var IS_WIN = /Windows/i.test(navigator.userAgent || "");
+if (IS_WIN){ try { document.body.classList.add("is-win"); } catch(e){} }
+function applyWidth(){
+if (!IS_WIN) return;
+var inStage = document.body.classList.contains("stage-mode") || document.body.classList.contains("is-fs");
+if (inStage && settings.width < 100){
+stageText.style.maxWidth = settings.width + "%";
+stageText.style.marginLeft = "auto";
+stageText.style.marginRight = "auto";
+} else {
+stageText.style.maxWidth = "";
+stageText.style.marginLeft = "";
+stageText.style.marginRight = "";
+}
+applyScroll();
 }
 /* ---------- 横竖屏各自的速度、字号：切方向时恢复该方向上次的设置 ---------- */
 function applyOri(){
@@ -814,6 +840,8 @@ var rcr = $("recRange");
 if (rcr){ rcr.value = settings.rec; $("recOut").textContent = recLabel(settings.rec); }
 var rlr = $("redlineRange");
 if (rlr){ rlr.value = settings.redline; $("redlineOut").textContent = settings.redline; }
+var wdr = $("widthRange");
+if (wdr){ wdr.value = settings.width; $("widthOut").textContent = settings.width + "%"; }
 applyRedline();
 applyGap();
 updateProgress();
@@ -1155,6 +1183,7 @@ if (document.body.classList.contains("stage-mode") || document.body.classList.co
 stageText.style.fontSize = f + "px";
 stageText.style.fontWeight = Math.min(900, settings.weight * 100); // 粗细 1–10 对应字重 100–900
 measureTwoLines();
+applyWidth();
 applyScroll();
 }
 fontRange.addEventListener("input", function(){
@@ -1192,6 +1221,12 @@ $("redlineOut").textContent = $("redlineRange").value;
 saveSettings();
 applyRedline();
 if (voiceOn && segments.length && currentSeg >= 0) setCurrent(currentSeg, true); // 跟读中改红线：当前句立刻挪到新红线处
+});
+$("widthRange").addEventListener("input", function(){
+settings.width = parseInt($("widthRange").value, 10);
+$("widthOut").textContent = $("widthRange").value + "%";
+saveSettings();
+applyWidth();
 });
 /* ---------- 设置页滑杆后面的 +/− 微调按钮 ---------- */
 document.addEventListener("click", function(e){
@@ -1610,12 +1645,16 @@ window.__exitStage = function(){
 if (stageMode || document.body.classList.contains("is-fs")) exitStageMode();
 };
 
-var UPDATE_JSON_URL = "https://raw.githubusercontent.com/zhouwentaolen-max/teleprompter-updates/main/version.json";
+var UPDATE_JSON_URLS = [
+"https://raw.githubusercontent.com/zhouwentaolen-max/teleprompter-updates/main/version.json",
+"https://cdn.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/version.json"
+];
+var APK_URL_PREFIX = "https://github.com/zhouwentaolen-max/teleprompter-updates/";
+var IS_ANDROID_APP = !!window.AndroidVoice && /Android/i.test(navigator.userAgent || "");
+/* 内置公告：这一版自带的更新说明。装好/更新后第一次打开就弹一次，完全不用联网；联网时以服务器上的公告为准 */
+var BAKED_ANN = { versionCode: 38, versionName: "1.0.37", notes: "本次更新：\n1. 公告改走双通道，没连 VPN 也能收到新版公告；\n2. 公告里新增「立即更新」按钮，点之前先帮你试连下载服务器，连不上会提醒你先连科学上网；\n3. Windows 版新增「台词区宽度」：文字居中收窄，眼睛不用整屏左右跑。", apkUrl: "" };
 var annData = null;
-function ownVersion(){
-try { if (window.AndroidApp && window.AndroidApp.getVersionCode) return window.AndroidApp.getVersionCode() || 999999; } catch(e){}
-return 999999;
-}
+function ownVersion(){ return BAKED_ANN.versionCode; }
 function annSeen(){
 var a = 0, b = 0;
 try { a = parseInt(localStorage.getItem("tcq_ann_seen") || "0", 10) || 0; b = parseInt(localStorage.getItem("tcq_update_dismissed") || "0", 10) || 0; } catch(e){}
@@ -1624,15 +1663,37 @@ return Math.max(a, b);
 function annMarkSeen(code){
 try { localStorage.setItem("tcq_ann_seen", String(code)); localStorage.setItem("tcq_update_dismissed", String(code)); } catch(e){}
 }
+function sanitizeAnn(d){
+if (!d || typeof d !== "object") return null;
+var code = parseInt(d.versionCode, 10);
+if (!code || code < 1) return null;
+var url = (typeof d.apkUrl === "string") ? d.apkUrl : "";
+if (url && url.indexOf(APK_URL_PREFIX) !== 0) url = ""; // 下载地址只认官方仓库：镜像文件万一被篡改，也不会把人引去下假包
+return { versionCode: code, versionName: String(d.versionName || code), notes: String(d.notes || ""), apkUrl: url };
+}
+function bakedData(){
+return { versionCode: BAKED_ANN.versionCode, versionName: BAKED_ANN.versionName, notes: BAKED_ANN.notes, apkUrl: "" };
+}
 function showAnn(d){
 annData = d;
-var isUpd = !!(d.versionCode && d.versionCode > ownVersion());
+var isUpd = !!(d.versionCode > ownVersion() && d.apkUrl && IS_ANDROID_APP);
 var titleEl = document.querySelector("#updWrap .upd-title");
 if (titleEl) titleEl.textContent = isUpd ? "发现新版本" : "公告";
 $("updVer").textContent = isUpd ? ("v" + (d.versionName || d.versionCode) + " 已发布") : ("公告 · v" + (d.versionName || d.versionCode));
 $("updNotes").textContent = d.notes || "暂无公告内容。";
+$("updGo").textContent = "立即更新";
 $("updGo").style.display = isUpd ? "" : "none";
-$("updLater").textContent = isUpd ? "以后再说" : "知道了";
+$("updLater").textContent = "知道了";
+$("updWrap").classList.add("open");
+}
+function showNoticeMsg(text){
+annData = { versionCode: 0, versionName: "", notes: text, apkUrl: "" };
+var titleEl = document.querySelector("#updWrap .upd-title");
+if (titleEl) titleEl.textContent = "提示";
+$("updVer").textContent = "";
+$("updNotes").textContent = text;
+$("updGo").style.display = "none";
+$("updLater").textContent = "知道了";
 $("updWrap").classList.add("open");
 }
 function hideAnn(){
@@ -1642,29 +1703,60 @@ if (annData && annData.versionCode) annMarkSeen(annData.versionCode);
 function annFallback(){
 var c = null;
 try { var t = localStorage.getItem("tcq_ann_cache"); if (t) c = JSON.parse(t); } catch(e){}
-if (c && c.versionCode) showAnn(c);
-else showToast("暂时获取不到公告，请联网后再试");
+c = sanitizeAnn(c);
+if (c) showAnn(c);
+else showAnn(bakedData()); // 没网、没缓存时也能看本版自带公告
 }
-function fetchAnn(auto){
+function fetchOneAnn(url){
 var ctl = ("AbortController" in window) ? new AbortController() : null;
 var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 6000) : null;
-fetch(UPDATE_JSON_URL + "?t=" + Date.now(), ctl ? {signal: ctl.signal, cache: "no-store"} : {cache: "no-store"})
+return fetch(url + "?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-store" } : { cache: "no-store" })
 .then(function(r){ if (timer) clearTimeout(timer); if (!r.ok) throw new Error("http"); return r.json(); })
-.then(function(d){
-if (!d || !d.versionCode){ if (!auto) annFallback(); return; }
+.then(function(d){ var s = sanitizeAnn(d); if (!s) throw new Error("bad"); return s; });
+}
+function fetchAnnData(cb){
+fetchOneAnn(UPDATE_JSON_URLS[0]).then(function(d){ cb(d); }).catch(function(){
+fetchOneAnn(UPDATE_JSON_URLS[1]).then(function(d){ cb(d); }).catch(function(){ cb(null); });
+});
+}
+function fetchAnn(auto){
+fetchAnnData(function(d){
+if (d){
 try { localStorage.setItem("tcq_ann_cache", JSON.stringify(d)); } catch(e){}
-if (auto){ if (d.versionCode > annSeen()) showAnn(d); }
-else showAnn(d);
-})
-.catch(function(){ if (timer) clearTimeout(timer); if (!auto) annFallback(); });
+if (auto){
+if (d.versionCode > annSeen()) showAnn(d);
+else if (BAKED_ANN.versionCode > annSeen()) showAnn(bakedData());
+} else showAnn(d);
+} else {
+if (auto){ if (BAKED_ANN.versionCode > annSeen()) showAnn(bakedData()); }
+else annFallback();
+}
+});
+}
+function testGithub(cb){
+var done = false;
+function fin(v){ if (!done){ done = true; cb(v); } }
+var ctl = ("AbortController" in window) ? new AbortController() : null;
+var timer = setTimeout(function(){ if (ctl) ctl.abort(); fin(false); }, 4500);
+try {
+fetch("https://github.com/favicon.ico", ctl ? { mode: "no-cors", cache: "no-store", signal: ctl.signal } : { mode: "no-cors", cache: "no-store" })
+.then(function(){ clearTimeout(timer); fin(true); })
+.catch(function(){ clearTimeout(timer); fin(false); });
+} catch(e){ clearTimeout(timer); fin(false); }
 }
 $("updLater").addEventListener("click", hideAnn);
 $("updGo").addEventListener("click", function(){
 var url = annData && annData.apkUrl;
 hideAnn();
 if (!url) return;
+testGithub(function(ok){
+if (ok){
 if (window.AndroidApp && window.AndroidApp.openExternal) window.AndroidApp.openExternal(url);
 else window.open(url, "_blank");
+} else {
+showNoticeMsg("当前网络连不上下载服务器（GitHub）。请先连接科学上网（VPN），再点公告里的「立即更新」.");
+}
+});
 });
 $("noticeBtn").addEventListener("click", function(){ fetchAnn(false); });
 
