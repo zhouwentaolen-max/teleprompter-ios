@@ -388,6 +388,10 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
 公告
 </button>
+<button class="tbtn" id="acctBtn" type="button" aria-label="账号">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+账号
+</button>
 <button class="tbtn" id="devToolsBtn" type="button" style="display:none">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
 开发者管理工具
@@ -537,6 +541,20 @@ body.is-fs .stage-wrap{position:fixed;inset:0;width:100vw;height:100dvh;z-index:
     <div class="upd-btns">
       <button class="upd-btn ghost" id="updLater">以后再说</button>
       <button class="upd-btn primary" id="updGo">下载更新</button>
+    </div>
+  </div>
+</div>
+
+<div class="upd-wrap" id="acctWrap">
+  <div class="upd-card">
+    <div class="upd-title">我的账号</div>
+    <div class="upd-notes" id="acctInfo"></div>
+    <div class="upd-btns">
+      <button class="upd-btn ghost" id="acctClose" type="button">关闭</button>
+      <button class="upd-btn primary" id="acctLogout" type="button">退出登录</button>
+    </div>
+    <div class="upd-btns" id="acctLoginRow" style="display:none">
+      <button class="upd-btn primary" id="acctGoLogin" type="button">去登录</button>
     </div>
   </div>
 </div>
@@ -1720,7 +1738,7 @@ var UPDATE_JSON_URLS = [
 var APK_URL_PREFIX = "https://github.com/zhouwentaolen-max/teleprompter-updates/";
 var IS_ANDROID_APP = !!window.AndroidVoice && /Android/i.test(navigator.userAgent || "");
 /* 内置公告：这一版自带的更新说明。装好/更新后第一次打开就弹一次，完全不用联网；联网时以服务器上的公告为准 */
-var BAKED_ANN = { versionCode: 41, versionName: "1.0.40", notes: "本次更新：\n1. 优化稳定性和使用细节；\n2. 安卓、Windows、iOS 三个版本同步更新。" };
+var BAKED_ANN = { versionCode: 42, versionName: "1.0.41", notes: "本次更新：\n1. 优化稳定性和使用细节；\n2. 安卓、Windows、iOS 三个版本同步更新。" };
 var annData = null;
 function ownVersion(){ return BAKED_ANN.versionCode; }
 function annSeen(){
@@ -1833,10 +1851,14 @@ showNoticeMsg("当前网络连不上下载服务器（GitHub）。请先连接�
 });
 });
 $("noticeBtn").addEventListener("click", function(){ fetchAnn(false); });
+$("acctBtn").addEventListener("click", function(){ openAcct(); });
+$("acctClose").addEventListener("click", function(){ closeAcct(); });
+$("acctLogout").addEventListener("click", function(){ doLogout(); });
+$("acctGoLogin").addEventListener("click", function(){ closeAcct(); showLogin(""); });
 
 loadSettings();
 applyMiniOrder();
-setTimeout(function(){ fetchAnn(true); }, 800);
+if (!window.__TCQ_DEV__) setTimeout(function(){ fetchAnn(true); }, 800);
 var savedScript = lsGet(LS_CURRENT);
 input.value = (savedScript !== null && savedScript !== undefined) ? savedScript : "";
 applyOri();
@@ -2062,7 +2084,7 @@ var byHash = {};
 data.accounts.forEach(function(x){ if (x && x.h) byHash[x.h] = x; });
 var unknown = 0;
 Object.keys(byHash).forEach(function(h){ if (!devAccounts.some(function(a){ return a.hash === h; })) unknown++; });
-devAccounts.forEach(function(a){ var r = byHash[a.hash]; if (r){ a.banned = !!r.b; a.x = r.x ? r.x : 0; } });
+devAccounts.forEach(function(a){ var r = byHash[a.hash]; if (r){ a.x = r.x ? r.x : 0; } });
 devSaveLocal(); devRender();
 devSetStatus("已刷新：云端共 " + data.accounts.length + " 个账号" + (unknown ? "，其中 " + unknown + " 个不在本机名单里（下次同步会被覆盖，要保留就先在本机添加）" : ""));
 });
@@ -2116,6 +2138,7 @@ function initDev(){
 if (!window.__TCQ_DEV__) return;
 var panel = $("devPanel"); if (!panel) return;
 var toolsBtn = $("devToolsBtn"); if (toolsBtn) toolsBtn.style.display = "";
+var acctBtnEl = $("acctBtn"); if (acctBtnEl) acctBtnEl.style.display = "none";
 var overlay = $("devOverlay");
 if (toolsBtn && overlay){
 toolsBtn.addEventListener("click", function(){ overlay.classList.add("open"); if (devToken) devPull(); if (DEVICES_TOKEN) devLoadDevices(); });
@@ -2221,6 +2244,26 @@ $("loginErr").textContent = errMsg || "";
 w.classList.add("open");
 }
 function hideLogin(){ var w = $("loginWrap"); if (w) w.classList.remove("open"); }
+function openAcct(){
+var w = $("acctWrap"); if (!w) return;
+var id = loadIdentity();
+if (id){
+$("acctInfo").textContent = "公司：" + id.c + "\n名字：" + id.n + "\n状态：" + (id.v ? "已验证" : "已保存，下次联网时核对");
+$("acctLogout").style.display = "";
+$("acctLoginRow").style.display = "none";
+} else {
+$("acctInfo").textContent = "当前还没有登录。";
+$("acctLogout").style.display = "none";
+$("acctLoginRow").style.display = "";
+}
+w.classList.add("open");
+}
+function closeAcct(){ var w = $("acctWrap"); if (w) w.classList.remove("open"); }
+function doLogout(){
+try { localStorage.removeItem("tcq_identity"); } catch(e){}
+closeAcct();
+showLogin("");
+}
 function gateCheck(){
 if (window.__TCQ_DEV__) return;
 var id = loadIdentity();
