@@ -1712,13 +1712,15 @@ if (stageMode || document.body.classList.contains("is-fs")) exitStageMode();
 };
 
 var UPDATE_JSON_URLS = [
+"https://gcore.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/version.json",
+"https://cdn.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/version.json",
 "https://raw.githubusercontent.com/zhouwentaolen-max/teleprompter-updates/main/version.json",
-"https://cdn.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/version.json"
+"https://fastly.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/version.json"
 ];
 var APK_URL_PREFIX = "https://github.com/zhouwentaolen-max/teleprompter-updates/";
 var IS_ANDROID_APP = !!window.AndroidVoice && /Android/i.test(navigator.userAgent || "");
 /* 内置公告：这一版自带的更新说明。装好/更新后第一次打开就弹一次，完全不用联网；联网时以服务器上的公告为准 */
-var BAKED_ANN = { versionCode: 39, versionName: "1.0.38", notes: "本次更新：\n1. 新增账号登录：打开先填公司名称和名字，名单里的人才能用；\n2. 账号被停用后，将无法再进入；\n3. 安卓、Windows、iOS 三个版本同步更新。" };
+var BAKED_ANN = { versionCode: 40, versionName: "1.0.39", notes: "本次更新：\n1. 优化稳定性和使用细节；\n2. 安卓、Windows、iOS 三个版本同步更新。" };
 var annData = null;
 function ownVersion(){ return BAKED_ANN.versionCode; }
 function annSeen(){
@@ -1781,9 +1783,12 @@ return fetch(url + "?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-st
 .then(function(d){ var s = sanitizeAnn(d); if (!s) throw new Error("bad"); return s; });
 }
 function fetchAnnData(cb){
-fetchOneAnn(UPDATE_JSON_URLS[0]).then(function(d){ cb(d); }).catch(function(){
-fetchOneAnn(UPDATE_JSON_URLS[1]).then(function(d){ cb(d); }).catch(function(){ cb(null); });
-});
+var i = 0;
+function next(){
+if (i >= UPDATE_JSON_URLS.length){ cb(null); return; }
+fetchOneAnn(UPDATE_JSON_URLS[i++]).then(function(d){ cb(d); }).catch(next);
+}
+next();
 }
 function fetchAnn(auto){
 fetchAnnData(function(d){
@@ -2151,7 +2156,9 @@ initDev();
 /* ---------- 发布版登录核对（开发者版不拦；名单双源拉取，离线用缓存，查不到不硬锁） ---------- */
 var ACCOUNTS_URLS = [
 "https://raw.githubusercontent.com/zhouwentaolen-max/teleprompter-updates/main/accounts.json",
-"https://cdn.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/accounts.json"
+"https://gcore.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/accounts.json",
+"https://cdn.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/accounts.json",
+"https://fastly.jsdelivr.net/gh/zhouwentaolen-max/teleprompter-updates@main/accounts.json"
 ];
 function fetchOneAccounts(url){
 var ctl = ("AbortController" in window) ? new AbortController() : null;
@@ -2161,9 +2168,12 @@ return fetch(url + "?t=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-st
 .then(function(d){ if (!d || !Array.isArray(d.accounts)) throw new Error("bad"); return d; });
 }
 function fetchAccountsData(cb){
-fetchOneAccounts(ACCOUNTS_URLS[0]).then(function(d){ cb(d); }).catch(function(){
-fetchOneAccounts(ACCOUNTS_URLS[1]).then(function(d){ cb(d); }).catch(function(){ cb(null); });
-});
+var i = 0;
+function next(){
+if (i >= ACCOUNTS_URLS.length){ cb(null); return; }
+fetchOneAccounts(ACCOUNTS_URLS[i++]).then(function(d){ cb(d); }).catch(next);
+}
+next();
 }
 function loadIdentity(){
 try { var o = JSON.parse(lsGet("tcq_identity") || "null"); if (o && o.h && typeof o.c === "string" && typeof o.n === "string") return o; } catch(e){}
